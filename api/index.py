@@ -11,6 +11,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 from dotenv import load_dotenv
 from pathlib import Path
+from fastapi.responses import FileResponse
+
 
 urllib3_cn.allowed_gai_family = lambda: socket.AF_INET
 
@@ -148,6 +150,12 @@ def prediksi_item_pendamping(items: List[str], top_k: int = 3) -> List[Dict[str,
     urut = sorted(skor_kandidat.items(), key=lambda x: x[1], reverse=True)[:top_k]
     return [{"menu": k, "skor": round(v, 3)} for k, v in urut]
 
+@app.get("/")
+def serve_frontend():
+    html_path = BASE_DIR.parent / "index.html"
+    if html_path.exists():
+        return FileResponse(html_path)
+    return {"message": "FastAPI aktif, namun index.html tidak ditemukan."}
 
 @app.get("/health")
 def health_check():
